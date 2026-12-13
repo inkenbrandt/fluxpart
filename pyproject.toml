@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fluxpart"
+dynamic = ["version"]
+description = "Module for partitioning eddy covariance flux measurements."
+readme = "README.rst"
+requires-python = ">=3.9"
+license = {text = "CC0-1.0"}
+authors = [
+    {name = "Todd Skaggs", email = "todd.skaggs@ars.usda.gov"},
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering",
+    "License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "numpy",
+    "matplotlib",
+    "pandas",
+    "pywavelets",
+    "attrs",
+]
+
+[project.optional-dependencies]
+ml = ["scikit-learn"]
+tests = ["pytest", "scikit-learn"]
+docs = ["sphinx>=1.4", "sphinx_rtd_theme"]
+
+[project.urls]
+Homepage = "https://github.com/usda-ars-ussl/fluxpart"
+Documentation = "https://fluxpart.readthedocs.io"
+
+[tool.setuptools.dynamic]
+version = {attr = "fluxpart.__version__.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["fluxpart*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

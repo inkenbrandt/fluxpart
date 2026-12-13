@@ -1,3 +1,10 @@
+# v0.3.0 (2026-12-12)
+- Add high-frequency EC partitioning methods: MREA, CEC, CECw, and CEA (`fluxpart.hf_methods`)
+- Add processed-flux EC partitioning methods: uWUE, Scott--Biederman, and TEA (`fluxpart.ec_methods`)
+- Add unified `partition()` dispatcher and standardized multi-method comparison schema (`fluxpart.schema`, `FluxpartResult.to_standard_df()`)
+- Add `pyproject.toml` packaging configuration and optional `ml` extra (`scikit-learn`)
+- Fix pandas 3.x boolean flag assignment in `HFDataSource._set_flags`
+
 # v0.2.11 (2024-01-10)
 - Update deprecated pandas get_loc method
 - Add format="ISO8061" to test cases due to change in pandas to_datetime:

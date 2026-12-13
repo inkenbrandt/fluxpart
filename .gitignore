@@ -45,3 +45,7 @@ docs/source/_background/
 .vscode
 tags
 .ipynb_checkpoints
+/ET_Partitioning_References.bib
+/ET_Partitioning_Ground_Based_Review.docx
+/ET_Partitioning_Context.md
+/fluxpart.egg-info/
