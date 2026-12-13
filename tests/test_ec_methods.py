@@ -208,7 +208,7 @@ def test_scott_biederman_aggregation_modes_and_edge_cases():
     # Daily data auto-aggregated to monthly, pooled regression (group_by="all")
     rng = np.random.default_rng(7)
     idx = pd.date_range("2020-01-01", periods=365, freq="1D")
-    gpp = 2.0 + 3.0 * np.sin(2 * np.pi * idx.dayofyear / 365.0) + rng.normal(0, 0.2, len(idx))
+    gpp = 2.0 + 3.0 * np.sin(2 * np.pi * idx.day_of_year / 365.0) + rng.normal(0, 0.2, len(idx))
     gpp = np.clip(gpp, 0.2, None)
     et = 0.4 * gpp + 0.5  # daily E = 0.5 mm/day => ~15 mm/month
     df_daily = pd.DataFrame({"ET_mm": et, "GPP": gpp}, index=idx)

@@ -8,6 +8,7 @@ Fluxpart
    :maxdepth: 2
 
    background
+   methods
    install
    tutorial
    howto/index

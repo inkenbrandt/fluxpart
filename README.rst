@@ -28,10 +28,24 @@ Links
 Features
 ========
 
-* Implements the Scanlon and Sahu (2008) procedure for partitioning eddy
-  covariance measurements of water vapor and carbon dioxide fluxes into
-  stomatal (transpiration, photosynthesis) and nonstomatal (evaporation,
-  respiration) components.
+* High-frequency (10--20 Hz) eddy covariance flux partitioning methods:
+
+  * **FVS** (Flux-Variance Similarity; Scanlon and Sahu, 2008; Skaggs et al., 2018)
+  * **MREA** (Modified Relaxed Eddy Accumulation; Thomas et al., 2008; Zahn et al., 2024)
+  * **CEC** (Conditional Eddy Covariance; Zahn et al., 2022)
+  * **CECw** (WUE-constrained CEC; Zahn et al., 2024)
+  * **CEA** (Conditional Eddy Accumulation; Zahn et al., 2024)
+
+* Processed-flux (half-hourly, daily, and monthly) eddy covariance partitioning
+  methods:
+
+  * **uWUE** (Underlying Water Use Efficiency; Zhou et al., 2014, 2016)
+  * **Scott--Biederman** (multi-year monthly ET vs. GPP regression; Scott and Biederman, 2017)
+  * **TEA** (Transpiration Estimation Algorithm; Nelson et al., 2018)
+
+* Unified ``fluxpart.partition()`` dispatcher and standardized comparison
+  output schema (``PartitionResult``, ``combine_results``, and
+  ``FluxpartResult.to_standard_df()``) for cross-method evaluation.
 
 * Includes capabilities for applying basic QA/QC to high-frequency eddy
   covariance data, for correcting high frequency data for external
@@ -45,6 +59,10 @@ Install
 ::
 
     pip install fluxpart
+
+To include ``scikit-learn`` for the TEA random-forest method::
+
+    pip install "fluxpart[ml]"
 
 
 License
