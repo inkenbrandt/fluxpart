@@ -41,6 +41,7 @@ docs/source/_background/
 
 # dotenv
 .env
+.venv/
 .vscode
 tags
 .ipynb_checkpoints

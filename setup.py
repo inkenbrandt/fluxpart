@@ -38,5 +38,9 @@ setup(
     zip_safe=False,
     tests_require=["numpy", "pandas"],
     test_suite="tests",
-    extras_require={"tests": ["pytest"], "docs": ["sphinx >= 1.4"]},
+    extras_require={
+        "ml": ["scikit-learn"],
+        "tests": ["pytest", "scikit-learn"],
+        "docs": ["sphinx >= 1.4"],
+    },
 )

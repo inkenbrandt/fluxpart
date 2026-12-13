@@ -597,6 +597,86 @@ class FluxpartResult(object):
     def save_pickle(self, filename):
         self.df.to_pickle(filename)
 
+    def to_standard_df(self, site_id=None, interval_seconds=None):
+        """Export FVS results in the standardized multi-method comparison schema."""
+        from .schema import (
+            empty_standard_row,
+            infer_interval_seconds,
+            make_standard_df,
+            mass_flux_to_mm,
+        )
+
+        dt_sec = (
+            float(interval_seconds)
+            if interval_seconds is not None
+            else infer_interval_seconds(self.df.index)
+        )
+        rows = []
+        for ts, rec in self.df.iterrows():
+            # FluxpartResult stores Fq/Fqt/Fqe in g m^-2 s^-1; convert to kg m^-2 s^-1
+            fq_g = rec[("fluxes", "Fq")]
+            fqt_g = rec[("fluxes", "Fqt")]
+            fqe_g = rec[("fluxes", "Fqe")]
+            et_mm = (
+                float(mass_flux_to_mm(1e-3 * fq_g, dt_sec))
+                if pd.notna(fq_g)
+                else np.nan
+            )
+            t_mm = (
+                float(mass_flux_to_mm(1e-3 * fqt_g, dt_sec))
+                if pd.notna(fqt_g)
+                else np.nan
+            )
+            e_mm = (
+                float(mass_flux_to_mm(1e-3 * fqe_g, dt_sec))
+                if pd.notna(fqe_g)
+                else np.nan
+            )
+            t_frac_raw = (
+                t_mm / et_mm
+                if (np.isfinite(t_mm) and np.isfinite(et_mm) and et_mm > 0)
+                else np.nan
+            )
+            success = bool(rec[("fluxpart", "partition_success")])
+            plausible = bool(
+                success
+                and np.isfinite(t_frac_raw)
+                and (0.0 <= t_frac_raw <= 1.0)
+            )
+            ci_mod = rec[("wue", "ci_mod")]
+            ppath = rec[("wue", "ppath")]
+            param_str = (
+                f"ci_mod={ci_mod},ppath={ppath}"
+                if pd.notna(ci_mod)
+                else "meas_wue"
+            )
+            row = empty_standard_row(
+                timestamp=ts,
+                method="FVS",
+                site_id=site_id,
+                interval_seconds=dt_sec,
+                parameterization=param_str,
+            )
+            row["ET_raw_mm"] = et_mm
+            row["T_mm"] = t_mm
+            row["E_mm"] = e_mm
+            row["T_fraction_raw"] = t_frac_raw
+            row["T_fraction"] = (
+                float(np.clip(t_frac_raw, 0.0, 1.0))
+                if np.isfinite(t_frac_raw)
+                else np.nan
+            )
+            row["valid_input"] = bool(rec[("fluxpart", "dataread")])
+            row["converged"] = bool(np.isfinite(t_mm) and np.isfinite(e_mm))
+            row["physically_plausible"] = plausible
+            row["qc_flag"] = 0 if plausible else (1 if row["converged"] else 2)
+            mssg = rec[("fluxpart", "mssg")]
+            row["failure_reason"] = (
+                "" if plausible else ("" if pd.isna(mssg) else str(mssg))
+            )
+            rows.append(row)
+        return make_standard_df(rows)
+
 
 def _converter_func(slope, intercept):
     """Return a function for linear transform of data."""

@@ -173,6 +173,10 @@ def vapor_press_deficit_mass(rho_vapor, t_kelvin):
     return vapor_press_deficit(rho_vapor, t_kelvin) / Rgas.vapor / t_kelvin
 
 
+def latent_heat_vaporization(Tk):  # K -> J/kg
+    return 2.5008e6 - 2366.8 * (np.asarray(Tk, dtype=float) - 273.15)
+
+
 def qflux_mass_to_heat(massflux, Tk):  # kg/m^2/s, K
     Lv = 2.5008e6 - 2366.8 * (Tk - 273.15)  # J/kg
     return massflux * Lv  # W/m^2

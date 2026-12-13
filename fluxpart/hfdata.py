@@ -362,9 +362,7 @@ class HFDataSource(object):
 
     def _set_flags(self, df):
         for col, val in self._flags:
-            df.loc[:, "flag-" + str(col)] = (
-                df.loc[:, "flag-" + str(col)] != val
-            )
+            df["flag-" + str(col)] = df["flag-" + str(col)] != val
         return df
 
     def _set_units(self, df):

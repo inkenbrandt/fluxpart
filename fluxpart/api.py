@@ -1,6 +1,23 @@
 import pickle
 import pandas as pd
 from .fluxpart import fvspart, FluxpartResult
+from .hf_methods import (
+    HF_METHODS,
+    hf_partition,
+    mrea_partition_series,
+    cec_partition_series,
+    cecw_partition_series,
+    cea_partition_series,
+)
+from .ec_methods import (
+    EC_METHODS,
+    ec_partition,
+    uwue_partition,
+    scott_biederman_partition,
+    tea_partition,
+    compute_cswi,
+)
+from .schema import PartitionResult, combine_results, STANDARD_COLUMNS
 
 
 def fpread(saved_results):
@@ -321,4 +338,64 @@ def fvs_partition(
         wue_options,
         part_options,
         label,
+    )
+
+
+def mrea_partition(file_or_dir, **kwargs):
+    """Partition high-frequency EC data using Modified Relaxed Eddy Accumulation (MREA)."""
+    return hf_partition(file_or_dir, method="mrea", **kwargs)
+
+
+def cec_partition(file_or_dir, **kwargs):
+    """Partition high-frequency EC data using Conditional Eddy Covariance (CEC)."""
+    return hf_partition(file_or_dir, method="cec", **kwargs)
+
+
+def cecw_partition(file_or_dir, **kwargs):
+    """Partition high-frequency EC data using WUE-constrained CEC (CECw)."""
+    return hf_partition(file_or_dir, method="cecw", **kwargs)
+
+
+def cea_partition(file_or_dir, **kwargs):
+    """Partition high-frequency EC data using Conditional Eddy Accumulation (CEA)."""
+    return hf_partition(file_or_dir, method="cea", **kwargs)
+
+
+def partition(data, method="fvs", **kwargs):
+    """Unified dispatcher for high-frequency and processed-flux EC partitioning.
+
+    Parameters
+    ----------
+    data : str, list of str, or pandas.DataFrame
+        For high-frequency methods (``"fvs"``, ``"mrea"``, ``"cec"``,
+        ``"cecw"``, ``"cea"``): path or list of paths to raw EC data files
+        or directories.
+        For processed-flux methods (``"uwue"``, ``"scott_biederman"``,
+        ``"tea"``): pandas DataFrame or path to a CSV of half-hourly, daily,
+        or monthly EC fluxes and meteorology.
+    method : str or sequence of str, optional
+        Method name(s) to run. Cannot mix high-frequency and processed-flux
+        methods in a single call because their input data levels differ.
+    **kwargs
+        Forwarded to :func:`hf_partition` or :func:`ec_partition`.
+
+    Returns
+    -------
+    :class:`~fluxpart.schema.PartitionResult`
+    """
+    methods = (
+        (method.lower(),)
+        if isinstance(method, str)
+        else tuple(m.lower() for m in method)
+    )
+    is_hf = all(m in HF_METHODS for m in methods)
+    is_ec = all(m in EC_METHODS for m in methods)
+    if is_hf:
+        return hf_partition(data, method=methods, **kwargs)
+    if is_ec:
+        return ec_partition(data, method=methods, **kwargs)
+    raise ValueError(
+        f"Invalid or mixed methods {methods}. "
+        f"High-frequency methods: {HF_METHODS}; "
+        f"processed-flux methods: {EC_METHODS}."
     )
